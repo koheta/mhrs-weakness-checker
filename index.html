@@ -3,7 +3,14 @@
 <title>傀異討究 弱点チェッカー</title>
 <meta name="claude:search" content="モンスターハンターライズ:サンブレイクの傀異討究クエストを、残すか削除するか判定するツール。モンスター名を略称やあいまいな表記で入力すると、弱点属性を比べて共通の属性を表示する。クエストの保存と、全モンスターの弱点属性一覧つき。深紅の見出しと属性色の表。MHRise Sunbreak weakness checker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<meta name="theme-color" content="#5c0f22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="弱点チェッカー">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#170d10);--ink:light-dark(#21130f,#f5eaec);--sub:light-dark(#6b575b,#b9a3a8);--line:light-dark(#dccfd2,#432a31);--soft:light-dark(#f6eff0,#26151a);--wine:#5c0f22;--wine2:#43091a;
 --keep:light-dark(#8c1230,#ff8ba0);--f:#c8321e;--w:#1f62c4;--t:#f2c21a;--i:#7fd3e8;--d:#6a3fa8}
@@ -63,6 +70,7 @@ dialog::backdrop{background:#000a}
 .note{font-size:14px;color:var(--sub)}a{color:inherit}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:#21130f;color:#fff;padding:8px 16px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:9}
 [hidden]{display:none!important}
+@media(display-mode:standalone){#inst{display:none}}
 @media(max-width:600px){.mon{grid-template-columns:minmax(0,1fr) 44px}.mon .cells{grid-column:1/-1;grid-row:2}.q{grid-template-columns:60px minmax(0,1fr)}.q .row{grid-column:2}th,td{padding:6px 2px}#tb td button{font-size:14px}}
 </style></head><body>
 <header class="band top">
@@ -80,6 +88,10 @@ dialog::backdrop{background:#000a}
 <table><thead><tr><th>モンスター</th><th>火</th><th>水</th><th>雷</th><th>氷</th><th>龍</th></tr></thead><tbody id="tb"></tbody></table>
 <p class="note">評価は、物理が通りやすい部位と全身の属性肉質を平均した独自の目安です。そのモンスターに最も通る属性を100%として、◎は85%以上、○は60%以上、△は35%以上。武器や狙う部位によって最適な属性は変わります。</p>
 <p class="note">肉質の出典：<a href="https://mhrise.mhrice.info/monster.html">MHRice</a>（MHRise Database）。非公式のファンツールです。保存内容はこのブラウザにだけ残ります。</p></section>
+<section class="band" id="inst"><h2>アプリとして使う</h2>
+<p><strong>iPhone</strong>：Safariで開き、共有ボタンから「ホーム画面に追加」。</p>
+<p><strong>Android</strong>：Chromeで開き、メニューから「ホーム画面に追加」。</p>
+<p class="note">一度開けば、圏外でも使えます。iPhoneでは、Safariで保存したクエストがアプリ側に引き継がれないことがあります。</p></section>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><div class="row sp"><h2 id="dt"></h2><button id="dx">閉じる</button></div><div id="db"></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>元に戻す</button></div>
@@ -284,5 +296,6 @@ draw();list();
 // 公開版の更新で再読み込みされても、入力途中の文字を戻す
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({q:$('q').value,l:$('lq').value}));
 hot?.ready?.(d=>{if(d?.q){$('q').value=d.q;suggest()}if(d?.l){$('lq').value=d.l;list()}});
+if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
