@@ -77,7 +77,7 @@ dialog::backdrop{background:#000a}
 <h1>傀異討究 弱点チェッカー</h1>
 <p>同じ属性で全員に通るクエストは残す。噛み合わないクエストは削除。</p>
 <div class="find"><label for="q">クエストに出るモンスター</label>
-<input id="q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" role="combobox" aria-expanded="false" aria-controls="sug" placeholder="例：紅蓮ベゼル、激ラー"><ul id="sug" role="listbox" hidden></ul></div>
+<input id="q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" role="combobox" aria-expanded="false" aria-controls="sug" placeholder="例：紅蓮ベゼル、激ラー"><ul id="sug" role="listbox" hidden></ul></div>
 <section class="quest" aria-live="polite"><div id="ver" class="verdict"></div><div id="mons"></div>
 <div class="row sp"><span class="key">◎ 最も通る　○ 妥協できる　△ 効きにくい　× ほぼ無効</span><span class="row"><button id="clear">クリア</button><button id="save">このクエストを保存</button></span></div></section>
 </header>
@@ -257,7 +257,12 @@ function detail(m){
   $('db').innerHTML=`<p>弱点属性 ${top(m)}</p>${m.m?`<p>${m.m}</p>`:''}${m.x?'<p>傀異討究には出現しない。</p>':''}<div class="scroll"><table><thead><tr>${['部位','斬','打','弾',...E].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${m.p.map(r=>`<tr>${r.map((v,i)=>i?`<td class="${v&&v==mx[i-1]?'hi':''}">${v}</td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">通常状態の肉質。怒りや部位破壊などで変わるモンスターがいます。太字は列の最大値。</p>`;
   $('dlg').showModal();
 }
-function add(ms){if(S.ex){S.cur=[];S.ex=false}for(const m of ms)if(!S.cur.includes(m.id))S.cur.push(m.id);$('q').value='';suggest();draw()}
+function add(ms){if(S.ex){S.cur=[];S.ex=false}for(const m of ms)if(!S.cur.includes(m.id))S.cur.push(m.id);$('q').value='';suggest();draw();stay()}
+// 追加後も続けて打てるよう、入力欄のフォーカスとキーボードを保つ。
+// iPhoneは追加の直後に遅れてフォーカスを外すことがあるので、その間だけ戻す
+let keep=0;
+function stay(){keep=Date.now()+500;$('q').focus({preventScroll:true})}
+$('q').onblur=()=>{if(Date.now()<keep)setTimeout(()=>{if(Date.now()<keep)$('q').focus({preventScroll:true})})};
 function suggest(){
   const parts=$('q').value.split(/[、,，／/+＋]/),many=parts.filter(s=>s.trim()).length>1;
   hits=many?[]:search(parts.find(s=>s.trim())||'').slice(0,6);
@@ -279,8 +284,10 @@ $('q').onkeydown=e=>{
   else if(e.key=='Escape'){$('sug').hidden=true;$('q').setAttribute('aria-expanded',false)}
   else if(/^Arrow(Up|Down)$/.test(e.key)&&hits.length){e.preventDefault();sel=(sel+(e.key=='ArrowDown'?1:-1)+hits.length)%hits.length;[...$('sug').children].forEach((l,k)=>l.setAttribute('aria-selected',k==sel));$('q').setAttribute('aria-activedescendant','o'+sel)}
 };
-$('sug').onclick=e=>{const l=e.target.closest('li');if(!l)return;if(l.dataset.all)commit();else if(l.dataset.k)add([hits[l.dataset.k].m]);$('q').focus()};
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))$('sug').hidden=true});
+$('sug').onclick=e=>{const l=e.target.closest('li');if(!l)return;if(l.dataset.all)commit();else if(l.dataset.k)add([hits[l.dataset.k].m])};
+// 候補を押した瞬間に入力欄からフォーカスが外れるのを防ぐ（clickとスクロールはそのまま効く）
+$('sug').onmousedown=e=>e.preventDefault();
+document.addEventListener('pointerdown',e=>{keep=0;if(!e.target.closest('.find'))$('sug').hidden=true});
 $('q').onfocus=()=>{if($('q').value.trim())$('sug').hidden=false};
 $('mons').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){S.ex=false;S.cur.splice(b.dataset.rm,1);draw()}};
 $('clear').onclick=()=>{const c=S.cur;S.cur=[];S.ex=false;draw();toast('クリアしました',()=>S.cur=c);$('q').focus()};
